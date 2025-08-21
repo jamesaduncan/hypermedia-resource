@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Reference - Hypermedia Resource</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="index.mjs"></script>
+</head>
+<body>
+    <header>
+        <h1>Hypermedia Resource</h1>
+        <p>API Reference Documentation</p>
+    </header>
+
+    <nav>
+        <h2>Documentation</h2>
+        <ul>
+            <li><a href="index.html">Concepts</a></li>
+            <li><a href="api.html" aria-current="page">API Reference</a></li>
+            <li><a href="selector-pattern.html">Selector Pattern</a></li>
+        </ul>
+    </nav>
+
+    <aside>
+        <h2>On This Page</h2>
+        <ul>
+            <li><a href="#constructor">Constructor</a></li>
+            <li><a href="#properties">Properties</a></li>
+            <li><a href="#methods">Methods</a></li>
+            <li><a href="#examples">Examples</a></li>
+        </ul>
+    </aside>
+    
+    <main>
+        <section id="constructor">
+            <h2>Constructor</h2>
+            <section>
+                <h3>new Resource(url)</h3>
+                <p>Creates a new Resource instance with an immutable URL property.</p>
+                
+                <h4>Parameters</h4>
+                <dl>
+                    <dt>url</dt>
+                    <dd>String - The URL of the resource (required). Can be absolute or relative to the current page.</dd>
+                </dl>
+                
+                <h4>Throws</h4>
+                <p>Error - If URL is not provided</p>
+                
+                <h4>Example</h4>
+                <pre><code>const resource = new Resource('https://api.example.com/data');
+const relativeResource = new Resource('/api/users');</code></pre>
+            </section>
+        </section>
+
+        <section id="properties">
+            <h2>Properties</h2>
+            
+            <section>
+                <h3>url</h3>
+                <p>Read-only URL object representing the resource location. This property is non-enumerable, non-configurable, and non-writable.</p>
+            </section>
+            
+            <section>
+                <h3>selector</h3>
+                <p>String getter that extracts the selector from the URL hash. For regular fragment identifiers (e.g., #header), returns the hash without '#' which is then treated as an ID selector.</p>
+                <h4>Returns</h4>
+                <ul>
+                    <li>For <code>#(selector=.class)</code>: returns <code>.class</code></li>
+                    <li>For <code>#header</code>: returns <code>#header</code> (regular fragment becomes ID selector)</li>
+                    <li>For no hash: returns <code>null</code></li>
+                </ul>
+            </section>
+        </section>
+
+        <section id="methods">
+            <h2>Methods</h2>
+            
+            <section>
+                <h3>async useMethod(method, options)</h3>
+                <p>Core method for executing HTTP requests with the specified method.</p>
+                
+                <h4>Parameters</h4>
+                <dl>
+                    <dt>method</dt>
+                    <dd>String - The HTTP method to use (GET, POST, PUT, DELETE, etc.)</dd>
+                    <dt>options</dt>
+                    <dd>Object (optional) - Fetch API options</dd>
+                </dl>
+                
+                <h4>Returns</h4>
+                <p>Promise&lt;Response&gt; - The fetch Response object</p>
+                
+                <h4>Features</h4>
+                <ul>
+                    <li>Automatically adds Range header for selector-based requests</li>
+                    <li>Falls back to client-side DOM parsing if server doesn't support selector ranges</li>
+                    <li>Throws descriptive errors for failed requests</li>
+                </ul>
+            </section>
+            
+            <section>
+                <h3>GET(options)</h3>
+                <p>Performs a GET request to the resource.</p>
+                
+                <h4>Parameters</h4>
+                <dl>
+                    <dt>options</dt>
+                    <dd>Object (optional) - Fetch API options</dd>
+                </dl>
+                
+                <h4>Returns</h4>
+                <p>Promise&lt;Response&gt; - The fetch Response object</p>
+            </section>
+            
+            <section>
+                <h3>POST(body, options)</h3>
+                <p>Performs a POST request to the resource.</p>
+                
+                <h4>Parameters</h4>
+                <dl>
+                    <dt>body</dt>
+                    <dd>Node, Object, or String - The request body. DOM nodes are automatically serialized to HTML.</dd>
+                    <dt>options</dt>
+                    <dd>Object (optional) - Fetch API options</dd>
+                </dl>
+                
+                <h4>Returns</h4>
+                <p>Promise&lt;Response&gt; - The fetch Response object</p>
+            </section>
+            
+            <section>
+                <h3>PUT(rawBody, options)</h3>
+                <p>Performs a PUT request to the resource with automatic content type detection.</p>
+                
+                <h4>Parameters</h4>
+                <dl>
+                    <dt>rawBody</dt>
+                    <dd>Node, Object, or String - The request body</dd>
+                    <dt>options</dt>
+                    <dd>Object (optional) - Fetch API options</dd>
+                </dl>
+                
+                <h4>Body Handling</h4>
+                <ul>
+                    <li>DOM Nodes: Serialized to HTML with text/html content type</li>
+                    <li>Objects: Serialized to JSON with application/json content type</li>
+                    <li>Strings: Sent as-is with text/plain content type</li>
+                </ul>
+                
+                <h4>Returns</h4>
+                <p>Promise&lt;Response&gt; - The fetch Response object</p>
+            </section>
+            
+            <section>
+                <h3>DELETE(options)</h3>
+                <p>Performs a DELETE request to the resource.</p>
+                
+                <h4>Parameters</h4>
+                <dl>
+                    <dt>options</dt>
+                    <dd>Object (optional) - Fetch API options</dd>
+                </dl>
+                
+                <h4>Returns</h4>
+                <p>Promise&lt;Response&gt; - The fetch Response object</p>
+            </section>
+        </section>
+
+        <section id="examples">
+            <h2>Examples</h2>
+            
+            <section>
+                <h3>Basic GET Request</h3>
+                <pre><code>const resource = new Resource('https://api.example.com/users');
+const response = await resource.GET();
+const users = await response.json();</code></pre>
+            </section>
+            
+            <section>
+                <h3>Using DOM Selectors</h3>
+                <pre><code>// Request a specific part of an HTML page
+const resource = new Resource('https://example.com/page.html#(selector=.main-content)');
+const response = await resource.GET();
+const content = await response.text();
+
+// Regular fragment identifier (automatically treated as ID selector)
+const headerResource = new Resource('https://example.com/page.html#header');
+// This is equivalent to:
+// new Resource('https://example.com/page.html#(selector=#header)');
+const header = await headerResource.GET();
+
+// Explicit ID selector syntax
+const explicitId = new Resource('https://example.com/page.html#(selector=#header)');
+const headerAlt = await explicitId.GET();
+
+// Using complex selectors
+const firstArticle = new Resource('https://blog.com/posts#(selector=article:first-of-type)');
+const articleResponse = await firstArticle.GET();
+
+// Attribute selector
+const mainContent = new Resource('https://site.com#(selector=[role="main"])');
+const main = await mainContent.GET();
+
+// Nested selector
+const navLinks = new Resource('https://site.com#(selector=nav ul.menu > li a)');
+const links = await navLinks.GET();</code></pre>
+                
+                <h4>Server-Side vs Client-Side Processing</h4>
+                <p>The Resource class handles both scenarios transparently:</p>
+                <pre><code>// If server supports selector ranges:
+// GET https://example.com/page.html
+// Range: selector=.content
+// Response: 206 Partial Content with just the .content element
+
+// If server doesn't support selector ranges:
+// GET https://example.com/page.html
+// Range: selector=.content
+// Response: 416 Range Not Satisfiable
+// Resource class automatically:
+// 1. Fetches full page
+// 2. Parses HTML
+// 3. Extracts .content element
+// 4. Returns innerHTML as response</code></pre>
+            </section>
+            
+            <section>
+                <h3>Sending JSON Data with PUT</h3>
+                <pre><code>const resource = new Resource('https://api.example.com/users/123');
+const userData = { name: 'John Doe', email: 'john@example.com' };
+const response = await resource.PUT(userData);</code></pre>
+            </section>
+            
+            <section>
+                <h3>Sending DOM Node with PUT</h3>
+                <pre><code>const resource = new Resource('https://api.example.com/content');
+const element = document.querySelector('#my-content');
+const response = await resource.PUT(element);</code></pre>
+            </section>
+            
+            <section>
+                <h3>DELETE Request</h3>
+                <pre><code>const resource = new Resource('https://api.example.com/users/123');
+const response = await resource.DELETE();</code></pre>
+            </section>
+            
+            <section>
+                <h3>Error Handling</h3>
+                <pre><code>try {
+    const resource = new Resource('https://api.example.com/data');
+    const response = await resource.GET();
+    // Process response
+} catch (error) {
+    console.error('Request failed:', error.message);
+}</code></pre>
+            </section>
+        </section>
+    </main>
+
+    <footer>
+        <p>Hypermedia Resource API Documentation</p>
+    </footer>
+</body>
+</html>

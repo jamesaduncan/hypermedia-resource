@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Selector Pattern - Hypermedia Resource</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="index.mjs"></script>
+</head>
+<body>
+    <header>
+        <h1>HTML Selector Pattern</h1>
+        <p>Advanced DOM selection capabilities for Hypermedia Resource</p>
+    </header>
+
+    <nav>
+        <h2>Documentation</h2>
+        <ul>
+            <li><a href="index.html">Concepts</a></li>
+            <li><a href="api.html">API Reference</a></li>
+            <li><a href="selector-pattern.html" aria-current="page">Selector Pattern</a></li>
+        </ul>
+    </nav>
+
+    <aside>
+        <h2>On This Page</h2>
+        <ul>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#syntax">Syntax</a></li>
+            <li><a href="#regular-fragments">Regular Fragments</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#supported-selectors">Supported Selectors</a></li>
+            <li><a href="#benefits">Benefits</a></li>
+            <li><a href="#examples">Examples</a></li>
+        </ul>
+    </aside>
+    
+    <main>
+            <section id="overview">
+            <h2>Overview</h2>
+            <p>The Resource class implements a special URL hash pattern <code>#(selector=...)</code> that enables requesting specific portions of HTML documents. This pattern allows you to target DOM elements directly in the URL, similar to how fragment identifiers work but with CSS selector capabilities.</p>
+        </section>
+
+        <section id="syntax">
+            <h2>Syntax</h2>
+            <p>The selector pattern follows this format:</p>
+            <pre><code>https://example.com/page.html#(selector=CSS_SELECTOR)</code></pre>
+            
+            <section>
+                <h3>Pattern Structure</h3>
+                <ul>
+                    <li>Must start with <code>#(selector=</code></li>
+                    <li>Contains any valid CSS selector</li>
+                    <li>Must end with <code>)</code></li>
+                </ul>
+            </section>
+        </section>
+
+        <section id="regular-fragments">
+            <h2>Regular Fragment Identifiers</h2>
+            <p>When you use a regular fragment identifier (without the selector syntax), it is automatically treated as an ID selector:</p>
+            
+            <section>
+                <h3>Automatic Conversion</h3>
+                <ul>
+                    <li><code>/page.html#header</code> is equivalent to <code>/page.html#(selector=#header)</code></li>
+                    <li><code>/page.html#main-content</code> is equivalent to <code>/page.html#(selector=#main-content)</code></li>
+                    <li><code>/page.html#section1</code> is equivalent to <code>/page.html#(selector=#section1)</code></li>
+                </ul>
+                <p>This means regular fragment URLs work seamlessly with the selector system, automatically targeting elements by their ID.</p>
+            </section>
+        </section>
+
+        <section id="how-it-works">
+            <h2>How It Works</h2>
+            <ol>
+                <li>
+                    <strong>Detection:</strong> 
+                    <p>When a Resource URL contains a hash starting with <code>#(selector=</code>, the class recognizes it as a selector request. Regular fragment identifiers are also detected and converted to ID selectors.</p>
+                </li>
+                <li>
+                    <strong>Range Header:</strong> 
+                    <p>The selector is extracted and sent to the server via a <code>Range: selector=CSS_SELECTOR</code> header. The hash is removed from the actual request URL.</p>
+                </li>
+                <li>
+                    <strong>Server Support:</strong> 
+                    <p>If the server supports selector ranges, it returns only the matching HTML fragment with a 206 Partial Content response.</p>
+                </li>
+                <li>
+                    <strong>Fallback Mechanism:</strong> 
+                    <p>If the server doesn't support selector ranges (returns 416 Range Not Satisfiable), the Resource class automatically:</p>
+                    <ul>
+                        <li>Fetches the entire HTML document</li>
+                        <li>Parses it as DOM on the client side using DOMParser</li>
+                        <li>Extracts the matching element using querySelector</li>
+                        <li>Returns the innerHTML of the matched element wrapped in a Response object</li>
+                    </ul>
+                </li>
+            </ol>
+        </section>
+
+        <section id="supported-selectors">
+            <h2>Supported Selectors</h2>
+            <p>Any valid CSS selector can be used with the selector pattern:</p>
+            
+            <section>
+                <h3>Basic Selectors</h3>
+                <ul>
+                    <li><code>#(selector=.className)</code> - Class selector</li>
+                    <li><code>#(selector=#elementId)</code> - ID selector</li>
+                    <li><code>#(selector=article)</code> - Element selector</li>
+                </ul>
+            </section>
+            
+            <section>
+                <h3>Advanced Selectors</h3>
+                <ul>
+                    <li><code>#(selector=main > section:first-child)</code> - Child combinator with pseudo-class</li>
+                    <li><code>#(selector=[data-content="main"])</code> - Attribute selector</li>
+                    <li><code>#(selector=nav ul.menu > li a)</code> - Descendant and child combinators</li>
+                    <li><code>#(selector=article:first-of-type)</code> - Type pseudo-class</li>
+                    <li><code>#(selector=section:nth-child(2))</code> - Structural pseudo-class</li>
+                    <li><code>#(selector=div.container p:not(.excluded))</code> - Negation pseudo-class</li>
+                </ul>
+            </section>
+        </section>
+
+        <section id="benefits">
+            <h2>Benefits</h2>
+            
+            <section>
+                <h3>Performance</h3>
+                <ul>
+                    <li><strong>Bandwidth Efficiency:</strong> Only transfer the needed HTML fragment when server supports it</li>
+                    <li><strong>Reduced Processing:</strong> Server can optimize by only rendering requested portions</li>
+                    <li><strong>Caching:</strong> Selector-based URLs can be cached independently</li>
+                </ul>
+            </section>
+            
+            <section>
+                <h3>Developer Experience</h3>
+                <ul>
+                    <li><strong>Universal Compatibility:</strong> Works with any server due to automatic fallback</li>
+                    <li><strong>Clean API:</strong> Selector is part of the URL, making it shareable and bookmarkable</li>
+                    <li><strong>Progressive Enhancement:</strong> Degrades gracefully to full document fetch when needed</li>
+                    <li><strong>Familiar Syntax:</strong> Uses standard CSS selectors that developers already know</li>
+                </ul>
+            </section>
+        </section>
+
+        <section id="examples">
+            <h2>Examples</h2>
+            
+            <section>
+                <h3>Basic Usage</h3>
+                <pre><code>// Request a specific part of an HTML page
+const resource = new Resource('https://example.com/page.html#(selector=.main-content)');
+const response = await resource.GET();
+const content = await response.text();</code></pre>
+            </section>
+            
+            <section>
+                <h3>Regular Fragment Identifier</h3>
+                <pre><code>// Regular fragment identifier (automatically treated as ID selector)
+const headerResource = new Resource('https://example.com/page.html#header');
+// This is equivalent to:
+// new Resource('https://example.com/page.html#(selector=#header)');
+const header = await headerResource.GET();</code></pre>
+            </section>
+            
+            <section>
+                <h3>Complex Selectors</h3>
+                <pre><code>// Using complex selectors
+const firstArticle = new Resource('https://blog.com/posts#(selector=article:first-of-type)');
+const articleResponse = await firstArticle.GET();
+
+// Attribute selector
+const mainContent = new Resource('https://site.com#(selector=[role="main"])');
+const main = await mainContent.GET();
+
+// Nested selector
+const navLinks = new Resource('https://site.com#(selector=nav ul.menu > li a)');
+const links = await navLinks.GET();</code></pre>
+            </section>
+            
+            <section>
+                <h3>Server-Side vs Client-Side Processing</h3>
+                <p>The Resource class handles both scenarios transparently:</p>
+                <pre><code>// If server supports selector ranges:
+// GET https://example.com/page.html
+// Range: selector=.content
+// Response: 206 Partial Content with just the .content element
+
+// If server doesn't support selector ranges:
+// GET https://example.com/page.html
+// Range: selector=.content
+// Response: 416 Range Not Satisfiable
+// Resource class automatically:
+// 1. Fetches full page
+// 2. Parses HTML
+// 3. Extracts .content element
+// 4. Returns innerHTML as response</code></pre>
+            </section>
+            
+            <section>
+                <h3>Error Handling</h3>
+                <pre><code>try {
+    const resource = new Resource('https://example.com/page.html#(selector=.nonexistent)');
+    const response = await resource.GET();
+    const content = await response.text();
+    
+    if (!content) {
+        console.log('Selector matched no elements');
+    }
+} catch (error) {
+    console.error('Request failed:', error.message);
+}</code></pre>
+            </section>
+        </section>
+    </main>
+
+    <footer>
+        <p>Hypermedia Resource Selector Pattern Documentation</p>
+    </footer>
+</body>
+</html>

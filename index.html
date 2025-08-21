@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hypermedia Resource - REST in JavaScript</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="index.mjs"></script>
+</head>
+<body>
+    <header>
+        <h1>Hypermedia Resource</h1>
+        <p>Bringing REST architectural principles to JavaScript</p>
+    </header>
+
+    <nav>
+        <h2>Documentation</h2>
+        <ul>
+            <li><a href="index.html" aria-current="page">Concepts</a></li>
+            <li><a href="api.html">API Reference</a></li>
+            <li><a href="selector-pattern.html">Selector Pattern</a></li>
+        </ul>
+    </nav>
+
+    <aside>
+        <h2>On This Page</h2>
+        <ul>
+            <li><a href="#introduction">Introduction</a></li>
+            <li><a href="#rest-principles">REST Principles</a></li>
+            <li><a href="#resource-abstraction">Resource Abstraction</a></li>
+            <li><a href="#uniform-interface">Uniform Interface</a></li>
+            <li><a href="#representations">Representations</a></li>
+            <li><a href="#hypermedia">Hypermedia Extension</a></li>
+            <li><a href="#philosophy">Design Philosophy</a></li>
+        </ul>
+    </aside>
+    
+    <main>
+        <section id="introduction">
+            <h2>Introduction</h2>
+            <p>The Hypermedia Resource class embodies the core principles of REST (Representational State Transfer) as defined by Roy Fielding. It treats URLs not as mere endpoints or function calls, but as identifiers for resources that can be manipulated through a uniform interface.</p>
+            
+            <section>
+                <h3>What is a Resource?</h3>
+                <p>In REST, a resource is any conceptual mapping to a set of entities. It's not the entity itself, but rather an abstraction that can be identified by a URI. The Resource class makes this abstraction concrete in JavaScript, allowing you to:</p>
+                <ul>
+                    <li>Identify resources through URLs</li>
+                    <li>Manipulate resources using standard HTTP methods</li>
+                    <li>Work with different representations of the same resource</li>
+                    <li>Navigate relationships between resources</li>
+                </ul>
+            </section>
+        </section>
+
+        <section id="rest-principles">
+            <h2>REST Principles</h2>
+            <p>The Resource class adheres to the fundamental constraints that define REST architecture:</p>
+            
+            <section>
+                <h3>Client-Server Separation</h3>
+                <p>The Resource class maintains a clear separation between client concerns (user interface, user state) and server concerns (data storage, business logic). It acts purely as a client-side abstraction for interacting with server resources.</p>
+            </section>
+            
+            <section>
+                <h3>Statelessness</h3>
+                <p>Each Resource instance is stateless - it doesn't maintain session state between requests. Every interaction with a resource is self-contained, with all necessary information included in the request.</p>
+                <pre><code>// Each request is independent
+const resource = new Resource('/api/users/123');
+await resource.GET();  // Complete request
+await resource.PUT(data);  // Another complete, independent request</code></pre>
+            </section>
+            
+            <section>
+                <h3>Uniform Interface</h3>
+                <p>The Resource class provides a uniform interface through standard HTTP methods. This constraint is fundamental to REST and simplifies the architecture while enabling independent evolution of components.</p>
+            </section>
+        </section>
+
+        <section id="resource-abstraction">
+            <h2>Resource Abstraction</h2>
+            <p>The Resource class treats URLs as first-class objects, not as strings to be concatenated or templates to be filled. This aligns with REST's view of resources as the key abstraction of information.</p>
+            
+            <section>
+                <h3>Resource Identity</h3>
+                <p>Each Resource instance encapsulates a URI that uniquely identifies a resource. The URI is immutable, ensuring that the resource's identity remains constant throughout its lifecycle.</p>
+                <pre><code>const userResource = new Resource('/api/users/123');
+// userResource.url is immutable - the identity cannot change</code></pre>
+            </section>
+            
+            <section>
+                <h3>Resource vs Representation</h3>
+                <p>The Resource class distinguishes between a resource (identified by a URI) and its representations (the actual data transferred). The same resource can have multiple representations:</p>
+                <pre><code>const resource = new Resource('/api/users/123');
+
+// Get JSON representation
+const response = await resource.GET();
+const jsonUser = await response.json();
+
+// Get HTML representation (server determines based on Accept header)
+const htmlResponse = await resource.GET({ 
+    headers: { 'Accept': 'text/html' } 
+});</code></pre>
+            </section>
+        </section>
+
+        <section id="uniform-interface">
+            <h2>Uniform Interface</h2>
+            <p>The Resource class implements REST's uniform interface constraint through standard HTTP methods, each with well-defined semantics:</p>
+            
+            <section>
+                <h3>GET - Safe Retrieval</h3>
+                <p>GET operations are safe and idempotent. They retrieve a representation of the resource without causing side effects.</p>
+                <pre><code>const resource = new Resource('/api/articles/42');
+const response = await resource.GET();  // Safe, can be called multiple times</code></pre>
+            </section>
+            
+            <section>
+                <h3>PUT - Idempotent Update</h3>
+                <p>PUT replaces the entire resource representation. It's idempotent - multiple identical requests have the same effect as a single request.</p>
+                <pre><code>const resource = new Resource('/api/articles/42');
+const article = { title: 'REST Principles', content: '...' };
+await resource.PUT(article);  // Replaces entire resource</code></pre>
+            </section>
+            
+            <section>
+                <h3>POST - Processing</h3>
+                <p>POST submits data for processing. It's neither safe nor idempotent, often used for creating new resources or triggering processes.</p>
+                <pre><code>const collection = new Resource('/api/articles');
+const newArticle = { title: 'New Article', content: '...' };
+await collection.POST(newArticle);  // Creates new resource</code></pre>
+            </section>
+            
+            <section>
+                <h3>DELETE - Resource Removal</h3>
+                <p>DELETE removes the resource. It's idempotent - deleting a resource multiple times has the same effect as deleting it once.</p>
+                <pre><code>const resource = new Resource('/api/articles/42');
+await resource.DELETE();  // Removes the resource</code></pre>
+            </section>
+        </section>
+
+        <section id="representations">
+            <h2>Representations</h2>
+            <p>The Resource class supports multiple representation formats, automatically handling content negotiation and serialization:</p>
+            
+            <section>
+                <h3>JSON Representations</h3>
+                <p>Objects are automatically serialized to JSON with appropriate content-type headers:</p>
+                <pre><code>const resource = new Resource('/api/data');
+const data = { key: 'value', nested: { prop: 123 } };
+await resource.PUT(data);  // Automatically sends as application/json</code></pre>
+            </section>
+            
+            <section>
+                <h3>HTML/DOM Representations</h3>
+                <p>The Resource class uniquely supports DOM nodes as first-class representations, bridging the gap between REST and web applications:</p>
+                <pre><code>const resource = new Resource('/api/content');
+const element = document.querySelector('#content');
+await resource.PUT(element);  // Sends as text/html</code></pre>
+            </section>
+            
+            <section>
+                <h3>Partial Representations</h3>
+                <p>Through the <a href="selector-pattern.html">selector pattern</a>, resources can request partial representations, similar to GraphQL but using standard REST semantics:</p>
+                <pre><code>// Request only a portion of the HTML representation
+const partial = new Resource('/page.html#(selector=.main-content)');
+const response = await partial.GET();  // Gets only the main content</code></pre>
+            </section>
+        </section>
+
+        <section id="hypermedia">
+            <h2>Hypermedia Extension</h2>
+            <p>The Resource class extends REST with hypermedia capabilities, particularly for HTML resources:</p>
+            
+            <section>
+                <h3>Selector-Based Navigation</h3>
+                <p>The <a href="selector-pattern.html">selector pattern</a> enables hypermedia navigation within HTML resources, treating document fragments as sub-resources:</p>
+                <pre><code>// Navigate to a specific part of a hypermedia document
+const resource = new Resource('/documentation.html#(selector=section.api)');
+const apiSection = await resource.GET();</code></pre>
+            </section>
+            
+            <section>
+                <h3>Fragment Identifiers as Resources</h3>
+                <p>Traditional fragment identifiers are elevated to resource status, allowing direct manipulation of document parts:</p>
+                <pre><code>// Fragment identifier becomes a resource selector
+const resource = new Resource('/page.html#introduction');
+// Equivalent to: '/page.html#(selector=#introduction)'</code></pre>
+            </section>
+        </section>
+
+        <section id="philosophy">
+            <h2>Design Philosophy</h2>
+            
+            <section>
+                <h3>Resources Over Endpoints</h3>
+                <p>The Resource class encourages thinking in terms of resources rather than API endpoints. URLs identify things, not actions:</p>
+                <pre><code>// Think in resources, not endpoints
+const user = new Resource('/users/123');  // A user resource
+const posts = new Resource('/users/123/posts');  // Posts collection resource
+
+// Not: apiClient.getUser(123) or fetchUserPosts(123)</code></pre>
+            </section>
+            
+            <section>
+                <h3>Uniform Over Unique</h3>
+                <p>By providing a uniform interface, the Resource class reduces the conceptual complexity of interacting with diverse resources. The same mental model applies whether you're working with a REST API, HTML documents, or hybrid resources.</p>
+            </section>
+            
+            <section>
+                <h3>Declarative Over Imperative</h3>
+                <p>Resources are declared through their identifiers, and operations express intent rather than implementation:</p>
+                <pre><code>// Declarative: what resource, what operation
+const article = new Resource('/articles/42');
+await article.DELETE();
+
+// Not imperative: how to construct request, handle response, etc.</code></pre>
+            </section>
+            
+            <section>
+                <h3>Web Standards Alignment</h3>
+                <p>The Resource class builds on web standards (Fetch API, URL API, DOM API) rather than abstracting them away. This ensures compatibility, predictability, and longevity.</p>
+            </section>
+        </section>
+    </main>
+
+    <footer>
+        <p>Hypermedia Resource - REST Architecture in JavaScript</p>
+    </footer>
+</body>
+</html>
