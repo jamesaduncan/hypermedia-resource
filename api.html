@@ -25,6 +25,7 @@
     <aside>
         <h2>On This Page</h2>
         <ul>
+            <li><a href="#installation">Installation</a></li>
             <li><a href="#constructor">Constructor</a></li>
             <li><a href="#properties">Properties</a></li>
             <li><a href="#methods">Methods</a></li>
@@ -33,6 +34,38 @@
     </aside>
     
     <main>
+        <section id="installation">
+            <h2>Installation</h2>
+            <p>The Hypermedia Resource library is hosted at <code>https://jamesaduncan.github.io/hypermedia-resource/index.mjs</code> and can be used directly in your own documents.</p>
+            
+            <section>
+                <h3>ES Module Import</h3>
+                <pre><code>&lt;script type="module"&gt;
+import Resource from 'https://jamesaduncan.github.io/hypermedia-resource/index.mjs';
+
+// Create and use resources
+const api = new Resource('https://api.example.com/users');
+const response = await api.GET();
+const users = await response.json();
+&lt;/script&gt;</code></pre>
+            </section>
+            
+            <section>
+                <h3>Global Script Include</h3>
+                <pre><code>&lt;!-- Include the library --&gt;
+&lt;script type="module" src="https://jamesaduncan.github.io/hypermedia-resource/index.mjs"&gt;&lt;/script&gt;
+
+&lt;!-- Use in a separate script --&gt;
+&lt;script&gt;
+// Resource is available globally after module loads
+document.addEventListener('DOMContentLoaded', async () => {
+    const resource = new Resource('/api/data');
+    const response = await resource.GET();
+});
+&lt;/script&gt;</code></pre>
+            </section>
+        </section>
+        
         <section id="constructor">
             <h2>Constructor</h2>
             <section>

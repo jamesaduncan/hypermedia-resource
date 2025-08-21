@@ -25,6 +25,7 @@
     <aside>
         <h2>On This Page</h2>
         <ul>
+            <li><a href="#quick-start">Quick Start</a></li>
             <li><a href="#overview">Overview</a></li>
             <li><a href="#syntax">Syntax</a></li>
             <li><a href="#regular-fragments">Regular Fragments</a></li>
@@ -36,7 +37,24 @@
     </aside>
     
     <main>
-            <section id="overview">
+        <section id="quick-start">
+            <h2>Quick Start</h2>
+            <p>To use the HTML Selector Pattern, first include the Hypermedia Resource library in your page:</p>
+            <pre><code>&lt;script type="module"&gt;
+import Resource from 'https://jamesaduncan.github.io/hypermedia-resource/index.mjs';
+
+// Request a specific section of a page
+const mainContent = new Resource('https://example.com/page.html#(selector=.main-content)');
+const response = await mainContent.GET();
+const html = await response.text();
+
+// Use regular fragment identifiers (automatically treated as ID selectors)
+const header = new Resource('https://example.com/page.html#header');
+const headerResponse = await header.GET();
+&lt;/script&gt;</code></pre>
+        </section>
+
+        <section id="overview">
             <h2>Overview</h2>
             <p>The Resource class implements a special URL hash pattern <code>#(selector=...)</code> that enables requesting specific portions of HTML documents. This pattern allows you to target DOM elements directly in the URL, similar to how fragment identifiers work but with CSS selector capabilities.</p>
         </section>

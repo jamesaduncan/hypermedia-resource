@@ -26,6 +26,7 @@
         <h2>On This Page</h2>
         <ul>
             <li><a href="#introduction">Introduction</a></li>
+            <li><a href="#getting-started">Getting Started</a></li>
             <li><a href="#rest-principles">REST Principles</a></li>
             <li><a href="#resource-abstraction">Resource Abstraction</a></li>
             <li><a href="#uniform-interface">Uniform Interface</a></li>
@@ -39,6 +40,26 @@
         <section id="introduction">
             <h2>Introduction</h2>
             <p>The Hypermedia Resource class embodies the core principles of REST (Representational State Transfer) as defined by Roy Fielding. It treats URLs not as mere endpoints or function calls, but as identifiers for resources that can be manipulated through a uniform interface.</p>
+            
+            <section>
+                <h3>Getting Started</h3>
+                <p>The Hypermedia Resource library is available at <code>https://jamesaduncan.github.io/hypermedia-resource/index.mjs</code>. You can use it in your HTML documents by importing it as an ES module:</p>
+                <pre><code>&lt;!-- Import as ES module --&gt;
+&lt;script type="module"&gt;
+import Resource from 'https://jamesaduncan.github.io/hypermedia-resource/index.mjs';
+
+// Use the Resource class
+const api = new Resource('https://api.example.com/data');
+const response = await api.GET();
+&lt;/script&gt;
+
+&lt;!-- Or include it to make Resource globally available --&gt;
+&lt;script type="module" src="https://jamesaduncan.github.io/hypermedia-resource/index.mjs"&gt;&lt;/script&gt;
+&lt;script&gt;
+// Resource is now available globally
+const api = new Resource('https://api.example.com/data');
+&lt;/script&gt;</code></pre>
+            </section>
             
             <section>
                 <h3>What is a Resource?</h3>
